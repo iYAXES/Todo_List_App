@@ -18,17 +18,26 @@ class TodoServices {
   }
 
   static Future<void> updateTodoFirebase(Todo todo) async {
-    final newStoreUpdate = {
-      "id": todo.id,
+    await ref.doc(todo.id).update({
+      //"id": todo.id,
       "title": todo.title,
       "description": todo.description,
       "priority": todo.priority.prioritylevel,
       "done": todo.done,
-    };
-    await FirebaseFirestore.instance
-        .collection('todolist')
-        .doc(todo.id)
-        .update(newStoreUpdate);
+    });
+    // final newStoreUpdate = {
+    //   "id": todo.id,
+    //   "title": todo.title,
+    //   "description": todo.description,
+    //   "priority": todo.priority.prioritylevel,
+    //   "done": todo.done,
+    // };
+    // await FirebaseFirestore.instance
+    //     .collection('todolist')
+    //     .doc(todo.id)
+    //     .update(newStoreUpdate);
+
+  
   }
 
   static Future<void> deleteTodoForStore(Todo todo) async {

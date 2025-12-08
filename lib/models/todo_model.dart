@@ -2,11 +2,11 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 class Todo {
-  final String id;
-  final String title;
-  final String description;
-  final bool done;
+  final String? id;
+  final String? title;
+  final String? description;
   final Priority priority;
+  final bool done;
 
   Todo({
     required this.id,
@@ -16,17 +16,17 @@ class Todo {
     required this.done,
   });
 
-  //toFirebaseStore
+  // TO THE FIREBASE
   Map<String, dynamic> toFirebaseStore() {
     return {
       "title": title,
       "description": description,
+      "priority": priority.prio,
       "done": done,
-      "priority": priority.prioritylevel,
     };
   }
 
-  //Process the data from FirebaseStore
+  //FROM THE FIRESTORE
   factory Todo.fromFirebaseStore(
     DocumentSnapshot<Map<String, dynamic>> snapshot,
     SnapshotOptions? options,
@@ -38,23 +38,24 @@ class Todo {
       title: data['title'],
       description: data['description'],
       priority: Priority.values.firstWhere(
-        (prio) => prio.prioritylevel == data['priority'],
+        (prio) => prio.prio == data['priority'],
       ),
-      done: data['done'] ?? false,
+      done: data['done'],
     );
 
     return todo;
   }
 }
 
+//Priority
 enum Priority {
-  urgent(prioritylevel: 'Urgent', colors: Colors.red),
-  high(prioritylevel: 'High', colors: Colors.amber),
-  medium(prioritylevel: 'Medium', colors: Colors.orange),
-  low(prioritylevel: 'Low', colors: Colors.green);
+  urgent(prio: 'urgent', color: Colors.red),
+  high(prio: 'high', color: Colors.orange),
+  medium(prio: 'medium', color: Colors.green),
+  low(prio: 'low', color: Colors.yellow);
 
-  final String prioritylevel;
-  final Color colors;
+  final String prio;
+  final Color color;
 
-  const Priority({required this.prioritylevel, required this.colors});
+  const Priority({required this.prio, required this.color});
 }

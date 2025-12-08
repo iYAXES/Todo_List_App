@@ -1,26 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:todolist_app/model/todo_model.dart';
+import 'package:todolist_app/models/todo_model.dart';
 import 'package:todolist_app/services/todo_store.dart';
+
 
 class TodoList extends StatefulWidget {
   const TodoList({super.key, required this.todo});
 
-  final Todo todo;
+final Todo todo;
 
   @override
   State<TodoList> createState() => _TodoListState();
 }
 
 class _TodoListState extends State<TodoList> {
+
   late TextEditingController _titleController;
   late TextEditingController _descriptionController;
   late Priority _priority;
-  late bool _isEditing = false;
   late bool _done;
+  late bool _isEditing = false;
 
   @override
   void initState() {
+    // TODO: implement initState
     super.initState();
     _titleController = TextEditingController(text: widget.todo.title);
     _descriptionController = TextEditingController(
@@ -30,55 +34,82 @@ class _TodoListState extends State<TodoList> {
     _done = widget.todo.done;
   }
 
-  void _saveUpdate() async {
-    final provider = Provider.of<TodoStore>(context, listen: false);
-    final updateTodo = Todo(
+  void updateTodo() async {
+    //
+    final newTodo = Todo(
       id: widget.todo.id,
       title: _titleController.text.trim(),
       description: _descriptionController.text.trim(),
       priority: _priority,
       done: _done,
     );
+    await Provider.of<TodoStore>(
+      context,
+      listen: false,
+    ).updateTodoScreen(newTodo);
+    //
+    Provider.of<TodoStore>(context, listen: false).fetchToScreen();
 
-    await provider.updateTodoOnscreen(updateTodo);
-
+    //
     setState(() {
       _isEditing = false;
     });
+
   }
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
+      padding: EdgeInsetsGeometry.symmetric(vertical: 5),
       child: Container(
+        
         decoration: BoxDecoration(
+          color: widget.todo.priority.color.withValues(alpha: .65),
           borderRadius: BorderRadius.circular(5),
-          color: widget.todo.priority.colors.withValues(alpha: .5),
         ),
-        padding: EdgeInsets.only(left: 12),
+        padding: EdgeInsets.only(left: 8),
         child: _isEditing
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  //Text Fields of Editing Todo
                   TextField(
+                    style: GoogleFonts.poppins(color: Colors.white),
                     controller: _titleController,
-                    decoration: InputDecoration(label: Text('todo title')),
+                    decoration: InputDecoration(
+                      label: Text(
+                        'title',
+                        style: TextStyle(color: Colors.black),
+                      ),
+                      border: InputBorder.none,
+                    ),
                   ),
-
-                  //Text Fields of Todo Description
+                  
                   TextField(
+                    style: GoogleFonts.poppins(color: Colors.white),
                     controller: _descriptionController,
-                    decoration: InputDecoration(label: Text('Description')),
+                    decoration: InputDecoration(
+                      label: Text(
+                        'description',
+                        style: TextStyle(color: Colors.black),
+                      ),
+                      border: InputBorder.none,
+                    ),
+                    keyboardType: TextInputType.multiline,
+                    textInputAction: TextInputAction.newline,
+                    maxLines: null,
+                    expands: false,
+
                   ),
 
-                  DropdownButton<Priority>(
+                  DropdownButton(
+                    dropdownColor: Colors.grey[800],
+                    style: GoogleFonts.poppins(color: Colors.white),
                     value: _priority,
-                    items: Priority.values.map((prio) {
+                    items: Priority.values.map((priority) {
                       return DropdownMenuItem(
-                        value: prio,
-                        child: Text(prio.prioritylevel),
+
+                        value: priority,
+                        child: Text(priority.prio),
                       );
                     }).toList(),
                     onChanged: (value) {
@@ -87,38 +118,32 @@ class _TodoListState extends State<TodoList> {
                       });
                     },
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 10),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        FilledButton(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: Colors.red[400],
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadiusGeometry.circular(5),
-                            ),
-                          ),
-                          onPressed: () {
-                            setState(() {
-                              _priority = widget.todo.priority;
-                              _isEditing = false;
-                            });
-                          },
-                          child: Text('cancel'),
+                  SizedBox(height: 16),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      TextButton(
+                        onPressed: () {
+                          setState(() {
+                            _isEditing = false;
+                            _priority = widget.todo.priority;
+                          });
+                          
+                        },
+                        child: Text(
+                          'cancel',
+                          style: GoogleFonts.poppins(color: Colors.white),
                         ),
-                        FilledButton(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: Colors.grey[800],
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadiusGeometry.circular(5),
-                            ),
-                          ),
-                          onPressed: _saveUpdate,
-                          child: Text('save'),
+                      ),
+                      TextButton(
+                        onPressed: updateTodo,
+                        child: Text(
+                          'save',
+                          style: GoogleFonts.poppins(color: Colors.white),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ],
               )
@@ -128,35 +153,56 @@ class _TodoListState extends State<TodoList> {
                     _isEditing = true;
                   });
                 },
-
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.todo.title,
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                          ),
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${widget.todo.title}',
+                              style: GoogleFonts.kanit(
+                                fontSize: 18,
+                                color: Colors.grey[900],
+                              ),
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              '${widget.todo.description}',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.montserrat(
+                                color: Colors.white,
+                              ),
+                            ),
+                            SizedBox(height: 4),
+                          ],
                         ),
-                        Text(widget.todo.description),
-                      ],
-                    ),
-                    Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(5),
-                        color: widget.todo.priority.colors,
                       ),
-                      padding: EdgeInsets.all(16),
-                      child: Text(widget.todo.priority.prioritylevel),
-                    ),
-                  ],
+                      SizedBox(width: 4),
+                      Container(
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: widget.todo.priority.color,
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+                        padding: EdgeInsets.all(16),
+                        child: Text(
+                          widget.todo.priority.prio,
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-      ),
+      )
     );
   }
 }
+
+
+
